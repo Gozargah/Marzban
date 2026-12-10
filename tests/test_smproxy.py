@@ -34,6 +34,17 @@ class SMProxyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             smproxy.select_smproxy_link(url, "crypt1")
 
+    def test_optional_encoding_failure_does_not_break_subscription(self):
+        from unittest.mock import patch
+        for url in ["https://user:pass@example.com/sub", "https://[bad", "/relative", "https://example.com/" + "x"*8192]:
+            self.assertIsNone(smproxy.optional_smproxy_link(url, "crypt2"))
+        url = "https://example.com/sub/token"
+        with patch.object(smproxy, "smproxy_link", side_effect=RuntimeError("fixture failure")):
+            self.assertEqual(smproxy.optional_smproxy_link(url), "smproxy://add/" + url)
+            self.assertIsNone(smproxy.optional_smproxy_link(url, "crypt2"))
+        with self.assertRaises(ValueError):
+            smproxy.optional_smproxy_link(url, "invalid")
+
     def test_public_key_and_validation(self):
         public = serialization.load_pem_public_key(smproxy.PUBLIC_KEY)
         spki = public.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)

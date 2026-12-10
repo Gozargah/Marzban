@@ -38,3 +38,10 @@ Use the project dependencies. Tests use a temporary RSA key; no client private k
 ## Encryption selection (default: none)
 
 The subscription HTML page has a selector: Unencrypted (default) / Encrypted (crypt2). Preparing a link does not change subscription settings. The UserResponse API field remains unencrypted by default. Choose crypt2 on the HTML page to prepare the encrypted link. The selector query is removed from the wrapped source URL; other query parameters remain intact.
+
+## Optional metadata failure isolation
+
+If an import URL cannot be represented (credentials in URL, oversized/malformed
+URL, or cryptographic failure), omit the optional SMProxy field/button. The original
+subscription URL/body/data remains unchanged. An explicit crypt2 selection never
+falls back to a plain link. This limitation affects only optional import metadata.

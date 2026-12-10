@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from app.db import Session, crud, get_db
 from app.dependencies import get_validated_sub, validate_dates
 from app.models.user import SubscriptionUserResponse, UserResponse
-from app.subscription.smproxy import select_smproxy_link
+from app.subscription.smproxy import optional_smproxy_link
 from app.subscription.share import encode_title, generate_subscription
 from app.templates import render_template
 from config import (
@@ -64,7 +64,7 @@ def user_subscription(
     if "text/html" in accept_header:
         # Selection is transport/UI state, not part of the subscription source.
         source = str(request.url.remove_query_params("smproxy_encryption"))
-        import_link = select_smproxy_link(source, smproxy_encryption)
+        import_link = optional_smproxy_link(source, smproxy_encryption)
         return HTMLResponse(
             render_template(
                 SUBSCRIPTION_PAGE_TEMPLATE,

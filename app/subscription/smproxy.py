@@ -40,3 +40,18 @@ def select_smproxy_link(url: str, encryption: str = "none") -> str:
     if encryption == "none":
         return "smproxy://add/" + url
     raise ValueError("Unsupported SMProxy import encryption")
+
+def optional_smproxy_link(url: str, encryption: str = "none"):
+    """Never fail an existing subscription because optional import metadata fails."""
+    if encryption not in ("none", "crypt2"):
+        raise ValueError("Unsupported SMProxy import encryption")
+    try:
+        if not isinstance(url, str) or len(url.encode("utf-8")) > 8192 or any(ord(c) < 33 or ord(c) == 127 for c in url):
+            return None
+        parsed = urlsplit(url)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
+            return None
+        return select_smproxy_link(url, encryption)
+    except Exception:
+        # Do not log the URL or silently downgrade an explicit crypt2 choice.
+        return None
