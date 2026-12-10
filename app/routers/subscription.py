@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse
 from app.db import Session, crud, get_db
 from app.dependencies import get_validated_sub, validate_dates
 from app.models.user import SubscriptionUserResponse, UserResponse
+from app.subscription.smproxy import smproxy_link
 from app.subscription.share import encode_title, generate_subscription
 from app.templates import render_template
 from config import (
@@ -62,7 +63,7 @@ def user_subscription(
         return HTMLResponse(
             render_template(
                 SUBSCRIPTION_PAGE_TEMPLATE,
-                {"user": user}
+                {"user": user, "smproxy_url": smproxy_link(str(request.url))}
             )
         )
 

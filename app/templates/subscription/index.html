@@ -74,6 +74,7 @@
 
 <body>
     <h1>User Information</h1>
+    {% if smproxy_url %}<p><a href="{{ smproxy_url }}">Import into SMProxy (crypt2)</a></p>{% endif %}
     <p>Username: {{ user.username }}</p>
     <p>Status: <span
             class="status {% if user.status.value == 'active' %}active{% elif user.status.value == 'limited' %}limited{% elif user.status.value == 'expired' %}expired{% elif user.status.value == 'disabled' %}disabled{% endif %}">{{
