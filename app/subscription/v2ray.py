@@ -2,6 +2,7 @@ import base64
 import copy
 import json
 import urllib.parse as urlparse
+from ipaddress import IPv6Address
 from random import choice
 from typing import Union
 from urllib.parse import quote
@@ -25,6 +26,15 @@ from config import (
 class V2rayShareLink(str):
     def __init__(self):
         self.links = []
+
+    @staticmethod
+    def format_uri_host_port(address: str, port: int) -> str:
+        try:
+            IPv6Address(address)
+        except ValueError:
+            return f"{address}:{port}"
+
+        return f"[{address}]:{port}"
 
     def add_link(self, link):
         self.links.append(link)
@@ -390,7 +400,7 @@ class V2rayShareLink(str):
 
         return (
             "vless://"
-            + f"{id}@{address}:{port}?"
+            + f"{id}@{cls.format_uri_host_port(address, port)}?"
             + urlparse.urlencode(payload)
             + f"#{(urlparse.quote(remark))}"
         )
@@ -508,7 +518,7 @@ class V2rayShareLink(str):
 
         return (
             "trojan://"
-            + f"{urlparse.quote(password, safe=':')}@{address}:{port}?"
+            + f"{urlparse.quote(password, safe=':')}@{cls.format_uri_host_port(address, port)}?"
             + urlparse.urlencode(payload)
             + f"#{urlparse.quote(remark)}"
         )
@@ -520,7 +530,7 @@ class V2rayShareLink(str):
         return (
             "ss://"
             + base64.b64encode(f"{method}:{password}".encode()).decode()
-            + f"@{address}:{port}#{urlparse.quote(remark)}"
+            + f"@{cls.format_uri_host_port(address, port)}#{urlparse.quote(remark)}"
         )
 
 
