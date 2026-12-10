@@ -33,3 +33,10 @@ def smproxy_link(url: str, public_pem: bytes = PUBLIC_KEY) -> str:
     wrapped = public.encrypt(key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
     sealed = AESGCM(key).encrypt(nonce, url.encode("utf-8"), b"SMProxy crypt2")
     return "smproxy://crypt2/" + base64.urlsafe_b64encode(hashlib.sha256(spki).digest()[:8] + wrapped + nonce + sealed).decode().rstrip("=")
+
+def select_smproxy_link(url: str, encryption: str = "none") -> str:
+    if encryption == "crypt2":
+        return smproxy_link(url)
+    if encryption == "none":
+        return "smproxy://add/" + url
+    raise ValueError("Unsupported SMProxy import encryption")

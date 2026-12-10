@@ -7,8 +7,8 @@ Do not force an Xray JSON template on a mixed-protocol link list: it can omit
 AnyTLS/TUIC not represented by that generator. This change does not add server
 protocol support that is absent from the panel/core itself.
 
-The new optional `smproxy_url` field wraps the same subscription URL in
-`smproxy://crypt2/…`. Use it for an import button, clipboard and QR content.
+The new optional `smproxy_url` field defaults to the plain `smproxy://add/…` import URL.
+Encryption is opt-in: select `crypt2` explicitly. Use it for an import button, clipboard and QR content.
 Relative panel URLs do not produce this field; configure the public HTTP(S) base
 URL. Marzban's HTML page also generates an absolute import URL from its existing
 public subscription request. Never send a user's subscription URL to an external
@@ -34,3 +34,7 @@ python tests/test_smproxy.py
 ```
 
 Use the project dependencies. Tests use a temporary RSA key; no client private key or user subscription is required. Full database/API integration testing is separate.
+
+## Encryption selection (default: none)
+
+The subscription HTML page has a selector: Unencrypted (default) / Encrypted (crypt2). Preparing a link does not change subscription settings. The UserResponse API field remains unencrypted by default. Choose crypt2 on the HTML page to prepare the encrypted link. The selector query is removed from the wrapped source URL; other query parameters remain intact.

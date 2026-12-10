@@ -74,7 +74,16 @@
 
 <body>
     <h1>User Information</h1>
-    {% if smproxy_url %}<p><a href="{{ smproxy_url }}">Import into SMProxy (crypt2)</a></p>{% endif %}
+    <form method="get">
+        {% for key, value in smproxy_query_params %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+        <label for="smproxy-encryption">SMProxy import link:</label>
+        <select id="smproxy-encryption" name="smproxy_encryption">
+            <option value="none" {% if smproxy_encryption != 'crypt2' %}selected{% endif %}>Unencrypted (default)</option>
+            <option value="crypt2" {% if smproxy_encryption == 'crypt2' %}selected{% endif %}>Encrypted (crypt2)</option>
+        </select>
+        <button type="submit">Prepare import link</button>
+    </form>
+    {% if smproxy_url %}<p><a href="{{ smproxy_url }}">Import into SMProxy</a></p>{% endif %}
     <p>Username: {{ user.username }}</p>
     <p>Status: <span
             class="status {% if user.status.value == 'active' %}active{% elif user.status.value == 'limited' %}limited{% elif user.status.value == 'expired' %}expired{% elif user.status.value == 'disabled' %}disabled{% endif %}">{{

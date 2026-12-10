@@ -26,6 +26,14 @@ class SMProxyTest(unittest.TestCase):
         with self.assertRaises(Exception):
             AESGCM(key).decrypt(data[392:404], data[404:-1] + bytes([data[-1] ^ 1]), b"SMProxy crypt2")
 
+    def test_encryption_is_opt_in(self):
+        url = "https://example.com/sub/token?x=%2F#fragment"
+        self.assertEqual(smproxy.select_smproxy_link(url), "smproxy://add/" + url)
+        self.assertEqual(smproxy.select_smproxy_link(url, "none"), "smproxy://add/" + url)
+        self.assertTrue(smproxy.select_smproxy_link(url, "crypt2").startswith("smproxy://crypt2/"))
+        with self.assertRaises(ValueError):
+            smproxy.select_smproxy_link(url, "crypt1")
+
     def test_public_key_and_validation(self):
         public = serialization.load_pem_public_key(smproxy.PUBLIC_KEY)
         spki = public.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
