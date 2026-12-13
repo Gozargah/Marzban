@@ -10,6 +10,7 @@ from app import xray
 from app.models.admin import Admin
 from app.models.proxy import ProxySettings, ProxyTypes
 from app.subscription.share import generate_v2ray_links
+from app.subscription.smproxy import optional_smproxy_link
 from app.utils.jwt import create_subscription_token
 from config import XRAY_SUBSCRIPTION_PATH, XRAY_SUBSCRIPTION_URL_PREFIX
 
@@ -287,6 +288,7 @@ class UserResponse(User):
     created_at: datetime
     links: List[str] = []
     subscription_url: str = ""
+    smproxy_url: Optional[str] = None
     proxies: dict
     excluded_inbounds: Dict[ProxyTypes, List[str]] = {}
 
@@ -308,6 +310,11 @@ class UserResponse(User):
             url_prefix = (XRAY_SUBSCRIPTION_URL_PREFIX).replace('*', salt)
             token = create_subscription_token(self.username)
             self.subscription_url = f"{url_prefix}/{XRAY_SUBSCRIPTION_PATH}/{token}"
+        # Relative URLs remain valid panel configuration; no import link is emitted
+        # until an absolute public subscription URL is configured.
+        self.smproxy_url = None
+        if self.subscription_url.startswith(("https://", "http://")):
+            self.smproxy_url = optional_smproxy_link(self.subscription_url)
         return self
 
     @field_validator("proxies", mode="before")
