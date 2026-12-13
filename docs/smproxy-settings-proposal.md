@@ -1,4 +1,4 @@
-# Proposed SMProxy settings section (not implemented by this PR)
+# SMProxy settings: implemented delivery and optional dashboard follow-up
 
 Source audit: Marzban app/routers/subscription.py and config.py; Remnawave
 subscription.service.ts customResponseHeaders/finalization and response-rule schema;
@@ -33,14 +33,13 @@ Example existing-rule header entries (illustrative, not a provider registration)
 {"headers":[{"key":"s-providerid","value":"YOUR_ISSUED_PROVIDER_ID"},{"key":"s-siteurl","value":"https://provider.example/account"},{"key":"support-url","value":"https://provider.example/support"}]}
 ```
 
-## Marzban proposed follow-up
+## Marzban delivery
 
-Reuse SUB_PROFILE_TITLE/SUB_SUPPORT_URL/SUB_UPDATE_INTERVAL and computed userinfo.
-Add an optional administrator SMProxy metadata block merged into response_headers
-at the common generation point, so all existing explicit output routes receive
-consistent metadata. Empty configuration changes nothing. A corresponding optional
-UI section should edit this block rather than overload user connection credentials.
-This follow-up is a proposal, not already implemented or tested end to end.
+The optional `SUB_SMPROXY_HEADERS` environment JSON block is implemented and merged
+at both automatic and explicit-format response points, only for the native SMProxy
+User-Agent. Empty configuration changes nothing; title/support/interval and computed
+quota remain panel-generated. See [configuration and validation](smproxy-response-headers.md).
+A dashboard editor is a separate optional UI improvement; it is not included.
 
 ## Validation and precedence
 

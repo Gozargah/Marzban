@@ -9,10 +9,12 @@ from app.db import Session, crud, get_db
 from app.dependencies import get_validated_sub, validate_dates
 from app.models.user import SubscriptionUserResponse, UserResponse
 from app.subscription.smproxy import optional_smproxy_link
+from app.subscription.smproxy_headers import parse_smproxy_headers, smproxy_response_headers
 from app.subscription.share import encode_title, generate_subscription
 from app.templates import render_template
 from config import (
     SUB_PROFILE_TITLE,
+    SUB_SMPROXY_HEADERS,
     SUB_SUPPORT_URL,
     SUB_UPDATE_INTERVAL,
     SUBSCRIPTION_PAGE_TEMPLATE,
@@ -24,6 +26,8 @@ from config import (
     USE_CUSTOM_JSON_FOR_V2RAYNG,
     XRAY_SUBSCRIPTION_PATH,
 )
+
+smproxy_headers = parse_smproxy_headers(SUB_SMPROXY_HEADERS)
 
 client_config = {
     "clash-meta": {"config_format": "clash-meta", "media_type": "text/yaml", "as_base64": False, "reverse": False},
@@ -84,6 +88,8 @@ def user_subscription(
             for key, val in get_subscription_user_info(user).items()
         )
     }
+
+    response_headers = smproxy_response_headers(response_headers, user_agent, smproxy_headers)
 
     if re.match(r'^([Cc]lash-verge|[Cc]lash[-\.]?[Mm]eta|[Ff][Ll][Cc]lash|[Mm]ihomo)', user_agent):
         conf = generate_subscription(user=user, config_format="clash-meta", as_base64=False, reverse=False)
@@ -197,6 +203,8 @@ def user_subscription_with_client_type(
             for key, val in get_subscription_user_info(user).items()
         )
     }
+
+    response_headers = smproxy_response_headers(response_headers, user_agent, smproxy_headers)
 
     config = client_config.get(client_type)
     conf = generate_subscription(user=user,
