@@ -588,9 +588,20 @@ def reset_user_by_next(db: Session, dbuser: User) -> User:
     dbuser.node_usages.clear()
     dbuser.status = UserStatus.active.value
 
-    dbuser.data_limit = dbuser.next_plan.data_limit + \
-        (0 if dbuser.next_plan.add_remaining_traffic else dbuser.data_limit - dbuser.used_traffic)
-    dbuser.expire = int((timedelta(seconds=dbuser.next_plan.expire) + datetime.utcnow()).timestamp())
+    if dbuser.next_plan.data_limit is None:
+        # No data limit in the next plan means unlimited traffic.
+        dbuser.data_limit = None
+    else:
+        remaining_traffic = 0
+        if not dbuser.next_plan.add_remaining_traffic and dbuser.data_limit is not None:
+            remaining_traffic = dbuser.data_limit - dbuser.used_traffic
+        dbuser.data_limit = dbuser.next_plan.data_limit + remaining_traffic
+
+    if dbuser.next_plan.expire is None:
+        # No expiry in the next plan means the user does not expire.
+        dbuser.expire = None
+    else:
+        dbuser.expire = int((timedelta(seconds=dbuser.next_plan.expire) + datetime.utcnow()).timestamp())
 
     dbuser.used_traffic = 0
     db.delete(dbuser.next_plan)
